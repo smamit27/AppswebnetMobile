@@ -30,20 +30,120 @@ const DIET_PLANS: Record<string, any> = {
     ],
     'Tuesday': [
       { time: '06:30 AM', name: 'Wake Up 🌅', desc: 'Warm water with lemon 🍋 / Apple Cider Vinegar 🍎' },
-      { time: '08:00 AM', name: 'WORKOUT: Gym/Class 🏋️', desc: 'Gym (Pull Day) or class' },
-      { time: '10:30 AM', name: 'Breakfast 🍳', desc: 'Oats with protein scoop or eggs', protein: 25 }
+      { time: '07:30 AM', name: 'Pre-Workout ⚡', desc: 'Carbs: 1 Banana 🍌 or Handful of Almonds 🌰', protein: 2 },
+      { time: '08:00 AM', name: 'WORKOUT: Gym/Class 🏋️', desc: 'Yoga 🧘‍♂️, Dance 🕺, Burn 🔥, HRX, or Gym (Pull Day)' },
+      { time: '09:30 AM', name: 'Post-Workout 💪', desc: 'Protein: 5 Boiled Egg Whites 🥚 OR 100g Roasted Soya Chunks 🧆', protein: 25 },
+      { time: '10:30 AM', name: 'Breakfast 🍳', desc: 'Protein: 3 Egg Whites 🥚 & 1 Yolk 🍳. Carbs: Oats 🥣', protein: 25 },
+      { time: '01:30 PM', name: 'Lunch 🍱', desc: 'Protein: 150g Chicken 🍗 / Soya Chunks 🧆 + 1 bowl Dal 🍲', protein: 50 },
+      { time: '05:00 PM', name: 'Evening Snack 🍵', desc: 'Protein: Boiled Chana 🥗. Carbs: Roasted Makhana 🍿', protein: 10 },
+      { time: '08:30 PM', name: 'Dinner 🍽️', desc: 'Protein: Grilled Paneer 🧀 / Chicken 🍗. Veggies: Salad 🥗', protein: 35 }
     ],
-    // ... basic fallback days
+    'Wednesday': [
+      { time: '07:00 AM', name: 'Wake Up 🌅', desc: 'Warm water with lemon 🍋 / Apple Cider Vinegar 🍎' },
+      { time: '08:00 AM', name: 'WORKOUT: Gym/Class 🏋️', desc: 'Yoga 🧘‍♂️, Dance 🕺, Burn 🔥, HRX, or Active Recovery' },
+      { time: '09:30 AM', name: 'Breakfast 🍳', desc: 'Protein: Besan Chilla 🥞 / 3 Egg Whites 🥚. Carbs: Poha 🍛', protein: 25 },
+      { time: '01:30 PM', name: 'Lunch 🍱', desc: 'Protein: 1 bowl Dal 🍲 + Curd 🥛. Carbs: 1 Roti 🫓 (Low carb)', protein: 45 },
+      { time: '05:00 PM', name: 'Evening Snack 🍵', desc: 'Fats/Protein: Handful of Almonds/Walnuts 🌰', protein: 8 },
+      { time: '08:30 PM', name: 'Dinner 🍽️', desc: 'Protein: Grilled Fish 🐟 / Paneer Tikka 🧀 / Chicken 🍗. Veggies: Steamed Veggies 🥦', protein: 40 }
+    ],
+    'Thursday': [
+      { time: '06:30 AM', name: 'Wake Up 🌅', desc: 'Warm water with lemon 🍋 / Apple Cider Vinegar 🍎' },
+      { time: '07:30 AM', name: 'Pre-Workout ⚡', desc: 'Carbs: 1 Banana 🍌 or Handful of Almonds 🌰', protein: 2 },
+      { time: '08:00 AM', name: 'WORKOUT: Gym/Class 🏋️', desc: 'Yoga 🧘‍♂️, Dance 🕺, Burn 🔥, HRX, or Gym (Leg Day)' },
+      { time: '09:30 AM', name: 'Post-Workout 💪', desc: 'Protein: 5 Boiled Egg Whites 🥚 OR 100g Roasted Soya Chunks 🧆', protein: 25 },
+      { time: '10:30 AM', name: 'Breakfast 🍳', desc: 'Protein: 3 Egg Whites 🥚 & 1 Yolk 🍳. Carbs: Oats 🥣', protein: 25 },
+      { time: '01:30 PM', name: 'Lunch 🍱', desc: 'Protein: 150g Chicken 🍗 / Soya Chunks 🧆 + 1 bowl Dal 🍲', protein: 50 },
+      { time: '05:00 PM', name: 'Evening Snack 🍵', desc: 'Protein: Boiled Chana 🥗. Carbs: Roasted Makhana 🍿', protein: 10 },
+      { time: '08:30 PM', name: 'Dinner 🍽️', desc: 'Protein: Grilled Paneer 🧀 / Chicken 🍗. Veggies: Salad 🥗', protein: 35 }
+    ],
+    'Friday': [
+      { time: '06:30 AM', name: 'Wake Up 🌅', desc: 'Warm water with lemon 🍋 / Apple Cider Vinegar 🍎' },
+      { time: '07:30 AM', name: 'Pre-Workout ⚡', desc: 'Carbs: 1 Banana 🍌 or Handful of Almonds 🌰', protein: 2 },
+      { time: '08:00 AM', name: 'WORKOUT: Gym/Class 🏋️', desc: 'Yoga 🧘‍♂️, Dance 🕺, Burn 🔥, HRX, or Gym (Push Day)' },
+      { time: '09:30 AM', name: 'Post-Workout 💪', desc: 'Protein: 5 Boiled Egg Whites 🥚 OR 100g Roasted Soya Chunks 🧆', protein: 25 },
+      { time: '10:30 AM', name: 'Breakfast 🍳', desc: 'Protein: 3 Egg Whites 🥚 & 1 Yolk 🍳. Carbs: Oats 🥣', protein: 25 },
+      { time: '01:30 PM', name: 'Lunch 🍱', desc: 'Protein: 150g Chicken 🍗 / Soya Chunks 🧆 + 1 bowl Dal 🍲', protein: 50 },
+      { time: '05:00 PM', name: 'Evening Snack 🍵', desc: 'Protein: Boiled Chana 🥗. Carbs: Roasted Makhana 🍿', protein: 10 },
+      { time: '08:30 PM', name: 'Dinner 🍽️', desc: 'Protein: Grilled Paneer 🧀 / Chicken 🍗. Veggies: Salad 🥗', protein: 35 }
+    ],
+    'Saturday': [
+      { time: '07:00 AM', name: 'Wake Up 🌅', desc: 'Warm water with lemon 🍋 / Apple Cider Vinegar 🍎' },
+      { time: '08:00 AM', name: 'WORKOUT: Gym/Class 🏋️', desc: 'Yoga 🧘‍♂️, Dance 🕺, Burn 🔥, HRX, or Gym (Legs/Core)' },
+      { time: '09:30 AM', name: 'Post-Workout 💪', desc: 'Protein: 5 Boiled Egg Whites 🥚 OR 100g Roasted Soya Chunks 🧆', protein: 25 },
+      { time: '10:30 AM', name: 'Breakfast 🍳', desc: 'Protein: Besan Chilla 🥞 / 3 Egg Whites 🥚. Carbs: Poha 🍛', protein: 25 },
+      { time: '01:30 PM', name: 'Lunch 🍱', desc: 'Protein: 1 bowl Dal 🍲 + Curd 🥛. Carbs: 1 Roti 🫓', protein: 45 },
+      { time: '05:00 PM', name: 'Evening Snack 🍵', desc: 'Fats/Protein: Handful of Almonds 🌰', protein: 8 },
+      { time: '08:30 PM', name: 'Dinner 🍕', desc: 'Cheat Meal / Flexible. (Keep protein high!)', protein: 40 }
+    ],
+    'Sunday': [
+      { time: '08:00 AM', name: 'Wake Up 🌅', desc: 'Black Coffee ☕ or Green Tea 🍵' },
+      { time: '09:00 AM', name: 'REST DAY 🧘‍♂️', desc: 'Full recovery, stretching, foam rolling if needed' },
+      { time: '10:30 AM', name: 'Breakfast 🍳', desc: 'Protein: Omelette (2 whole eggs 🥚) / Paneer Bhurji 🧀', protein: 25 },
+      { time: '02:00 PM', name: 'Lunch 🍱', desc: 'Protein: Chicken 🍗 / Fish 🐟 / Paneer 🧀. Carbs: Rice 🍚', protein: 50 },
+      { time: '05:30 PM', name: 'Evening Snack 🍵', desc: 'Protein: Greek Yogurt 🍦. Carbs: Fruits 🍉', protein: 15 },
+      { time: '08:30 PM', name: 'Dinner 🍽️', desc: 'Protein: Tofu 🍢 / Chicken 🍗 / Fish 🐟. Veggies: Grilled Veggies 🥦', protein: 40 }
+    ]
   },
   Sweta: {
     'Monday': [
       { time: '06:30 AM', name: 'Wake Up 🌅', desc: 'Warm water with lemon 🍋 / Chia seeds 🌿' },
+      { time: '07:30 AM', name: 'Pre-Workout ⚡', desc: 'Carbs: 1/2 Banana 🍌 or 5 Almonds 🌰', protein: 1 },
       { time: '08:00 AM', name: 'WORKOUT 🏋️‍♀️', desc: 'Yoga 🧘‍♀️, Dance 💃, Burn 🔥, or Light Strength' },
-      { time: '09:30 AM', name: 'Breakfast 🍳', desc: 'Protein: 2 Egg Whites 🥚 & 1 Yolk 🍳 OR Besan Chilla 🥞', protein: 15 }
+      { time: '09:30 AM', name: 'Breakfast 🍳', desc: 'Protein: 2 Egg Whites 🥚 & 1 Yolk 🍳 OR Besan Chilla 🥞', protein: 15 },
+      { time: '01:30 PM', name: 'Lunch 🍱', desc: 'Protein: 1 bowl Dal 🍲 / Chicken 🍗. Carbs: 1 Roti 🫓', protein: 20 },
+      { time: '05:00 PM', name: 'Evening Snack 🍵', desc: 'Carbs: Roasted Makhana 🍿 with Green Tea 🍵', protein: 5 },
+      { time: '08:30 PM', name: 'Dinner 🍽️', desc: 'Protein: Grilled Paneer 🧀 / Chicken 🍗 / Tofu 🍢', protein: 20 }
     ],
     'Tuesday': [
-      { time: '06:30 AM', name: 'Wake Up 🌅', desc: 'Warm water with lemon 🍋' },
-      { time: '08:00 AM', name: 'WORKOUT 🏋️‍♀️', desc: 'Cardio, Burn, or Active Recovery' }
+      { time: '06:30 AM', name: 'Wake Up 🌅', desc: 'Warm water with lemon 🍋 / Chia seeds 🌿' },
+      { time: '07:30 AM', name: 'Pre-Workout ⚡', desc: 'Carbs: 1/2 Banana 🍌 or 5 Almonds 🌰', protein: 1 },
+      { time: '08:00 AM', name: 'WORKOUT 🏋️‍♀️', desc: 'Yoga 🧘‍♀️, Dance 💃, Burn 🔥, or Light Strength' },
+      { time: '09:30 AM', name: 'Breakfast 🍳', desc: 'Protein: 2 Egg Whites 🥚 & 1 Yolk 🍳 OR Besan Chilla 🥞', protein: 15 },
+      { time: '01:30 PM', name: 'Lunch 🍱', desc: 'Protein: 1 bowl Dal 🍲 / Chicken 🍗. Carbs: 1 Roti 🫓', protein: 20 },
+      { time: '05:00 PM', name: 'Evening Snack 🍵', desc: 'Carbs: Roasted Makhana 🍿 with Green Tea 🍵', protein: 5 },
+      { time: '08:30 PM', name: 'Dinner 🍽️', desc: 'Protein: Grilled Paneer 🧀 / Chicken 🍗 / Tofu 🍢', protein: 20 }
+    ],
+    'Wednesday': [
+      { time: '07:00 AM', name: 'Wake Up 🌅', desc: 'Warm water with lemon 🍋 / Chia seeds 🌿' },
+      { time: '08:00 AM', name: 'WORKOUT 🏋️‍♀️', desc: 'Active Recovery or Light Walk 🚶‍♀️' },
+      { time: '09:30 AM', name: 'Breakfast 🍳', desc: 'Protein: 2 Egg Whites 🥚 & 1 Yolk 🍳 OR Besan Chilla 🥞', protein: 15 },
+      { time: '01:30 PM', name: 'Lunch 🍱', desc: 'Protein: 1 bowl Dal 🍲 / Chicken 🍗. Carbs: 1 Roti 🫓', protein: 20 },
+      { time: '05:00 PM', name: 'Evening Snack 🍵', desc: 'Carbs: Roasted Makhana 🍿 with Green Tea 🍵', protein: 5 },
+      { time: '08:30 PM', name: 'Dinner 🍽️', desc: 'Protein: Grilled Paneer 🧀 / Chicken 🍗 / Tofu 🍢', protein: 20 }
+    ],
+    'Thursday': [
+      { time: '06:30 AM', name: 'Wake Up 🌅', desc: 'Warm water with lemon 🍋 / Chia seeds 🌿' },
+      { time: '07:30 AM', name: 'Pre-Workout ⚡', desc: 'Carbs: 1/2 Banana 🍌 or 5 Almonds 🌰', protein: 1 },
+      { time: '08:00 AM', name: 'WORKOUT 🏋️‍♀️', desc: 'Yoga 🧘‍♀️, Dance 💃, Burn 🔥, or Light Strength' },
+      { time: '09:30 AM', name: 'Breakfast 🍳', desc: 'Protein: 2 Egg Whites 🥚 & 1 Yolk 🍳 OR Besan Chilla 🥞', protein: 15 },
+      { time: '01:30 PM', name: 'Lunch 🍱', desc: 'Protein: 1 bowl Dal 🍲 / Chicken 🍗. Carbs: 1 Roti 🫓', protein: 20 },
+      { time: '05:00 PM', name: 'Evening Snack 🍵', desc: 'Carbs: Roasted Makhana 🍿 with Green Tea 🍵', protein: 5 },
+      { time: '08:30 PM', name: 'Dinner 🍽️', desc: 'Protein: Grilled Paneer 🧀 / Chicken 🍗 / Tofu 🍢', protein: 20 }
+    ],
+    'Friday': [
+      { time: '06:30 AM', name: 'Wake Up 🌅', desc: 'Warm water with lemon 🍋 / Chia seeds 🌿' },
+      { time: '07:30 AM', name: 'Pre-Workout ⚡', desc: 'Carbs: 1/2 Banana 🍌 or 5 Almonds 🌰', protein: 1 },
+      { time: '08:00 AM', name: 'WORKOUT 🏋️‍♀️', desc: 'Yoga 🧘‍♀️, Dance 💃, Burn 🔥, or Light Strength' },
+      { time: '09:30 AM', name: 'Breakfast 🍳', desc: 'Protein: 2 Egg Whites 🥚 & 1 Yolk 🍳 OR Besan Chilla 🥞', protein: 15 },
+      { time: '01:30 PM', name: 'Lunch 🍱', desc: 'Protein: 1 bowl Dal 🍲 / Chicken 🍗. Carbs: 1 Roti 🫓', protein: 20 },
+      { time: '05:00 PM', name: 'Evening Snack 🍵', desc: 'Carbs: Roasted Makhana 🍿 with Green Tea 🍵', protein: 5 },
+      { time: '08:30 PM', name: 'Dinner 🍽️', desc: 'Protein: Grilled Paneer 🧀 / Chicken 🍗 / Tofu 🍢', protein: 20 }
+    ],
+    'Saturday': [
+      { time: '07:00 AM', name: 'Wake Up 🌅', desc: 'Warm water with lemon 🍋 / Chia seeds 🌿' },
+      { time: '08:00 AM', name: 'WORKOUT 🏋️‍♀️', desc: 'Yoga 🧘‍♀️ or Outdoor Walk 🚶‍♀️' },
+      { time: '09:30 AM', name: 'Breakfast 🍳', desc: 'Protein: 2 Egg Whites 🥚 & 1 Yolk 🍳 OR Besan Chilla 🥞', protein: 15 },
+      { time: '01:30 PM', name: 'Lunch 🍱', desc: 'Protein: 1 bowl Dal 🍲 / Chicken 🍗. Carbs: 1 Roti 🫓', protein: 20 },
+      { time: '05:00 PM', name: 'Evening Snack 🍵', desc: 'Fats/Protein: Handful of Almonds 🌰 with Green Tea 🍵', protein: 5 },
+      { time: '08:30 PM', name: 'Dinner 🍕', desc: 'Flexible Meal! 🥂 Enjoy in moderation.', protein: 20 }
+    ],
+    'Sunday': [
+      { time: '08:00 AM', name: 'Wake Up 🌅', desc: 'Black Coffee ☕ or Green Tea 🍵' },
+      { time: '09:00 AM', name: 'REST DAY 🧘‍♀️', desc: 'Full recovery, stretching, foam rolling if needed' },
+      { time: '10:30 AM', name: 'Breakfast 🍳', desc: 'Protein: Omelette (2 whole eggs 🥚) / Paneer Bhurji 🧀', protein: 15 },
+      { time: '02:00 PM', name: 'Lunch 🍱', desc: 'Protein: Chicken 🍗 / Fish 🐟 / Paneer 🧀. Carbs: Rice 🍚', protein: 25 },
+      { time: '05:30 PM', name: 'Evening Snack 🍵', desc: 'Protein: Greek Yogurt 🍦. Carbs: Fruits 🍉', protein: 10 },
+      { time: '08:30 PM', name: 'Dinner 🍽️', desc: 'Protein: Tofu 🍢 / Chicken 🍗 / Fish 🐟. Veggies: Grilled Veggies 🥦', protein: 20 }
     ]
   }
 };
