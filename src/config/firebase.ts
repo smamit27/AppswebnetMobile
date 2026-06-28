@@ -1,10 +1,8 @@
 import { initializeApp, getApps } from 'firebase/app';
-import { initializeAuth, getAuth } from 'firebase/auth';
 // @ts-ignore
-import { getReactNativePersistence } from 'firebase/auth/react-native';
+import { initializeAuth, getReactNativePersistence } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Platform } from 'react-native';
 
 const firebaseConfig = {
   apiKey:            process.env.EXPO_PUBLIC_FIREBASE_API_KEY            || '',
@@ -28,13 +26,11 @@ export const app = isFirebaseConfigured
 
 export const db = app ? getFirestore(app) : null;
 
-// Initialize Firebase Auth with platform-appropriate persistence
+// Initialize Firebase Auth with AsyncStorage persistence for React Native
 export const auth = app
-  ? Platform.OS === 'web'
-    ? getAuth(app)
-    : initializeAuth(app, {
-        persistence: getReactNativePersistence(AsyncStorage),
-      })
+  ? initializeAuth(app, {
+      persistence: getReactNativePersistence(AsyncStorage),
+    })
   : null;
 
 // Waits for Firebase Auth to initialize before proceeding with Firestore operations
