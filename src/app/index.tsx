@@ -110,7 +110,7 @@ export default function HomeScreen() {
         {/* Brand Banner */}
         <View style={styles.brandContainer}>
           <Image
-            source={require('../../public/logo.png')}
+            source={require('../../assets/images/logo.png')}
             style={styles.brandLogo}
             resizeMode="contain"
           />
