@@ -148,13 +148,40 @@ const DIET_PLANS: Record<string, any> = {
   }
 };
 
+const PROJECTIONS: Record<string, Array<{ week: string; weight: number }>> = {
+  Amit: [
+    { week: 'Wk 1', weight: 85.7 },
+    { week: 'Wk 4', weight: 84.5 },
+    { week: 'Wk 8', weight: 83.0 },
+    { week: 'Wk 12', weight: 81.5 },
+    { week: 'Wk 16', weight: 80.0 },
+    { week: 'Wk 20', weight: 79.0 },
+  ],
+  Sweta: [
+    { week: 'Wk 1', weight: 59.0 },
+    { week: 'Wk 4', weight: 58.5 },
+    { week: 'Wk 8', weight: 58.0 },
+    { week: 'Wk 12', weight: 57.5 },
+    { week: 'Wk 16', weight: 57.0 },
+    { week: 'Wk 20', weight: 57.0 },
+  ],
+};
+
 export default function GymScreen() {
   const { user, isAuthorized } = useAuth();
   const [activePerson, setActivePerson] = useState<'Amit' | 'Sweta'>('Amit');
   const [selectedDay, setSelectedDay] = useState('Monday');
   const [modalVisible, setModalVisible] = useState(false);
+  const [showRoadmap, setShowRoadmap] = useState(false);
 
-  // Form states for adding workout
+  // Weight & Height state management
+  const [weightState, setWeightState] = useState<{ Amit: string; Sweta: string }>({ Amit: '85.7', Sweta: '59.0' });
+  const [heightState, setHeightState] = useState<{ Amit: string; Sweta: string }>({ Amit: '176', Sweta: '160' });
+
+  // Checked meals state
+  const [tickedMeals, setTickedMeals] = useState<Record<string, boolean>>({});
+
+  // Form states for adding workout log
   const [workoutType, setWorkoutType] = useState('Strength');
   const [duration, setDuration] = useState('45');
   const [calories, setCalories] = useState('');
@@ -203,7 +230,33 @@ export default function GymScreen() {
     }
   };
 
-  const dietPlan = DIET_PLANS[activePerson]?.[selectedDay] || DIET_PLANS[activePerson]?.['Monday'] || [];
+  const dietPlan = DIET_PLANS[activePerson]?.[selectedDay] || [];
+  
+  // Calculate dynamic calorie & protein targets
+  const weight = parseFloat(weightState[activePerson]) || 0;
+  const height = parseFloat(heightState[activePerson]) || 0;
+
+  const targetProtein = Math.round(weight * (activePerson === 'Amit' ? 1.8 : 1.4));
+  const bmr = useMemo(() => {
+    if (activePerson === 'Amit') {
+      return (10 * weight) + (6.25 * height) - (5 * 37) + 5;
+    } else {
+      return (10 * weight) + (6.25 * height) - (5 * 37) - 161;
+    }
+  }, [weight, height, activePerson]);
+
+  const maintenance = Math.round(bmr * 1.375);
+  const targetCalories = maintenance - 300;
+  const waterGoal = activePerson === 'Amit' ? '3.5 L' : '2.5 L';
+
+  const completedCount = useMemo(() => {
+    return dietPlan.reduce((acc: number, _: any, idx: number) => acc + (tickedMeals[`${activePerson}-${selectedDay}-${idx}`] ? 1 : 0), 0);
+  }, [dietPlan, tickedMeals, activePerson, selectedDay]);
+
+  const toggleMeal = (idx: number) => {
+    const key = `${activePerson}-${selectedDay}-${idx}`;
+    setTickedMeals(prev => ({ ...prev, [key]: !prev[key] }));
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -224,16 +277,82 @@ export default function GymScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Streak & Stats */}
-        <View style={styles.statsCard}>
-          <Text style={styles.streakTitle}>🔥 Workout Streak</Text>
-          <Text style={styles.streakCount}>{items.length > 0 ? 'Active' : 'No logs yet'}</Text>
-          <Text style={styles.streakSub}>{items.length} total logged sessions</Text>
+        {/* Calorie & Protein Targets Row */}
+        <View style={styles.targetsRow}>
+          <View style={[styles.targetCard, { backgroundColor: '#e3efe5', borderLeftColor: '#31553e' }]}>
+            <Text style={styles.targetLabel}>Calorie Target</Text>
+            <Text style={[styles.targetVal, { color: '#31553e' }]}>{targetCalories} kcal</Text>
+            <Text style={styles.targetSub}>Deficit (Maint: {maintenance})</Text>
+          </View>
+          <View style={[styles.targetCard, { backgroundColor: '#fef3c7', borderLeftColor: '#b45309' }]}>
+            <Text style={styles.targetLabel}>Protein Target</Text>
+            <Text style={[styles.targetVal, { color: '#b45309' }]}>{targetProtein}g</Text>
+            <Text style={styles.targetSub}>{activePerson === 'Amit' ? '1.8g/kg bodyweight' : '1.4g/kg bodyweight'}</Text>
+          </View>
+          <View style={[styles.targetCard, { backgroundColor: '#fde8df', borderLeftColor: '#c2644a' }]}>
+            <Text style={styles.targetLabel}>Water Goal</Text>
+            <Text style={[styles.targetVal, { color: '#c2644a' }]}>{waterGoal}</Text>
+            <Text style={styles.targetSub}>Stay hydrated</Text>
+          </View>
+        </View>
+
+        {/* Body Metrics inputs */}
+        <View style={styles.sectionCard}>
+          <Text style={styles.sectionTitle}>Stats & Body Metrics</Text>
+          <View style={styles.inputRow}>
+            <View style={styles.inputCol}>
+              <Text style={styles.inputLabel}>Current Weight (kg)</Text>
+              <TextInput
+                style={styles.statsInput}
+                keyboardType="numeric"
+                value={weightState[activePerson]}
+                onChangeText={(val) => setWeightState(prev => ({ ...prev, [activePerson]: val }))}
+              />
+            </View>
+            <View style={styles.inputCol}>
+              <Text style={styles.inputLabel}>Height (cm)</Text>
+              <TextInput
+                style={styles.statsInput}
+                keyboardType="numeric"
+                value={heightState[activePerson]}
+                onChangeText={(val) => setHeightState(prev => ({ ...prev, [activePerson]: val }))}
+              />
+            </View>
+          </View>
+          <View style={styles.tipBox}>
+            <Text style={styles.tipText}>
+              <Text style={{ fontWeight: 'bold' }}>Muscle Building Tip: </Text>
+              Hitting your {targetProtein}g protein goal is the absolute most important metric to build muscle at age 37. Recovery is key!
+            </Text>
+          </View>
+        </View>
+
+        {/* 4-Month Goal Projections */}
+        <View style={styles.sectionCard}>
+          <Text style={styles.sectionTitle}>4-Month Weight Projection Goal</Text>
+          <View style={styles.projectionGrid}>
+            {PROJECTIONS[activePerson].map((proj, idx) => (
+              <View key={idx} style={styles.projectionItem}>
+                <Text style={styles.projectionWeek}>{proj.week}</Text>
+                <Text style={styles.projectionVal}>{proj.weight} kg</Text>
+              </View>
+            ))}
+          </View>
+          {activePerson === 'Amit' && (
+            <TouchableOpacity style={styles.roadmapBtn} onPress={() => setShowRoadmap(true)}>
+              <Text style={styles.roadmapBtnText}>🗺️ View 6-Pack Roadmap Details</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Diet Plan Section */}
         <View style={styles.sectionCard}>
-          <Text style={styles.sectionTitle}>🥗 Meal & Diet Plan</Text>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={styles.sectionTitle}>🥗 Meal & Diet Plan</Text>
+            <Text style={styles.progressText}>
+              ({completedCount}/{dietPlan.length} Done)
+            </Text>
+          </View>
           
           {/* Day Selector */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.daySelector}>
@@ -249,20 +368,30 @@ export default function GymScreen() {
           </ScrollView>
 
           {/* Meals list */}
-          {dietPlan.map((meal: any, idx: number) => (
-            <View key={`meal-${idx}`} style={styles.mealRow}>
-              <Text style={styles.mealTime}>{meal.time}</Text>
-              <View style={styles.mealDetails}>
-                <Text style={styles.mealName}>{meal.name}</Text>
-                <Text style={styles.mealDesc}>{meal.desc}</Text>
-              </View>
-              {meal.protein && (
-                <View style={styles.proteinBadge}>
-                  <Text style={styles.proteinText}>{meal.protein}g P</Text>
+          {dietPlan.map((meal: any, idx: number) => {
+            const isDone = tickedMeals[`${activePerson}-${selectedDay}-${idx}`] || false;
+            return (
+              <TouchableOpacity
+                key={`meal-${idx}`}
+                style={[styles.mealRow, isDone && styles.mealRowDone]}
+                onPress={() => toggleMeal(idx)}
+              >
+                <View style={[styles.mealCheckbox, isDone && styles.mealCheckboxChecked]}>
+                  {isDone && <Text style={styles.mealCheckIcon}>✓</Text>}
                 </View>
-              )}
-            </View>
-          ))}
+                <View style={styles.mealInfo}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Text style={styles.mealTime}>{meal.time}</Text>
+                    <Text style={[styles.mealName, isDone && styles.mealNameDone]}>{meal.name}</Text>
+                    {meal.protein ? (
+                      <Text style={styles.mealProteinBadge}>{meal.protein}g Protein</Text>
+                    ) : null}
+                  </View>
+                  <Text style={styles.mealDesc}>{meal.desc}</Text>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
         {/* Workouts History */}
@@ -300,21 +429,61 @@ export default function GymScreen() {
         </View>
       </ScrollView>
 
-      {/* Add Workout Modal */}
+      {/* Roadmap Modal */}
+      <Modal visible={showRoadmap} animationType="slide" transparent>
+        <View style={styles.modalBackdrop}>
+          <View style={[styles.modalContent, { maxHeight: '80%' }]}>
+            <View style={styles.modalHeaderRow}>
+              <Text style={styles.modalHeading}>Roadmap to 76kg (6-Pack) 🗺️</Text>
+              <TouchableOpacity onPress={() => setShowRoadmap(false)}>
+                <Text style={styles.closeBtnText}>✕</Text>
+              </TouchableOpacity>
+            </View>
+            <ScrollView contentContainerStyle={{ gap: 12 }}>
+              <View style={styles.infoBlock}>
+                <Text style={styles.infoTitle}>⏱️ Timeframe: 4 to 5 Months (16 - 20 Weeks)</Text>
+                <Text style={styles.infoText}>
+                  A sustainable rate of fat loss is 0.5 kg to 0.75 kg per week.
+                  {'\n'}• 9.7 kg loss target = ~13 to 19 weeks.
+                  {'\n'}*Losing weight faster will burn muscle, ruining recomposition.*
+                </Text>
+              </View>
+
+              <View style={styles.infoBlock}>
+                <Text style={styles.infoTitle}>🥗 Phase 1: Dynamic Deficit (Weeks 1 - 8)</Text>
+                <Text style={styles.infoText}>
+                  • Calorie deficit target of 300-400 calories.
+                  {'\n'}• Keep protein strict at 120g to protect lean tissue.
+                </Text>
+              </View>
+              
+              <View style={styles.infoBlock}>
+                <Text style={styles.infoTitle}>🏋️ Phase 2: Hypertrophy & Density (Weeks 9 - 16)</Text>
+                <Text style={styles.infoText}>
+                  • Focus on strength progress & progressive overload.
+                  {'\n'}• Add core hypertrophy movements 3x/week.
+                </Text>
+              </View>
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Add Workout Log Modal */}
       <Modal visible={modalVisible} animationType="slide" transparent>
         <View style={styles.modalBackdrop}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalHeader}>Log Gym Workout</Text>
+            <Text style={styles.modalHeader}>Log Workout</Text>
 
             <Text style={styles.fieldLabel}>Workout Type</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.typeSelector}>
-              {WORKOUT_TYPES.map(type => (
+              {WORKOUT_TYPES.map(t => (
                 <TouchableOpacity
-                  key={type}
-                  style={[styles.typeBtn, workoutType === type && styles.typeBtnActive]}
-                  onPress={() => setWorkoutType(type)}
+                  key={t}
+                  style={[styles.typeBtn, workoutType === t && styles.typeBtnActive]}
+                  onPress={() => setWorkoutType(t)}
                 >
-                  <Text style={[styles.typeBtnText, workoutType === type && styles.typeBtnTextActive]}>{type}</Text>
+                  <Text style={[styles.typeBtnText, workoutType === t && styles.typeBtnTextActive]}>{t}</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -335,15 +504,15 @@ export default function GymScreen() {
             />
             <TextInput
               style={styles.modalInput}
-              placeholder="Date (YYYY-MM-DD)"
-              value={date}
-              onChangeText={setDate}
+              placeholder="Workout notes (e.g. Legs, sets)"
+              value={notes}
+              onChangeText={setNotes}
             />
             <TextInput
               style={styles.modalInput}
-              placeholder="Notes / exercises completed"
-              value={notes}
-              onChangeText={setNotes}
+              placeholder="Date (YYYY-MM-DD)"
+              value={date}
+              onChangeText={setDate}
             />
 
             <View style={styles.modalActions}>
@@ -351,7 +520,7 @@ export default function GymScreen() {
                 <Text style={styles.cancelBtnText}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.actionBtn, styles.saveBtn]} onPress={handleAddWorkout}>
-                <Text style={styles.saveBtnText}>Save Log</Text>
+                <Text style={styles.saveBtnText}>Save</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -385,7 +554,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#196c6c',
   },
   personBtnText: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '700',
     color: '#1d2a24',
   },
@@ -396,27 +565,30 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 16,
   },
-  statsCard: {
-    backgroundColor: '#31553e',
-    borderRadius: 12,
-    padding: 16,
-    alignItems: 'center',
+  targetsRow: {
+    flexDirection: 'row',
+    gap: 8,
   },
-  streakTitle: {
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.7)',
+  targetCard: {
+    flex: 1,
+    padding: 12,
+    borderRadius: 8,
+    borderLeftWidth: 4,
+  },
+  targetLabel: {
+    fontSize: 9,
+    color: '#5f665f',
+    fontWeight: '600',
     textTransform: 'uppercase',
-    fontWeight: '700',
   },
-  streakCount: {
-    fontSize: 20,
+  targetVal: {
+    fontSize: 14,
     fontWeight: 'bold',
-    color: '#fff',
     marginVertical: 4,
   },
-  streakSub: {
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.7)',
+  targetSub: {
+    fontSize: 8,
+    color: '#5f665f',
   },
   sectionCard: {
     backgroundColor: '#fff',
@@ -427,18 +599,87 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(61, 63, 52, 0.1)',
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: 'bold',
     color: '#1d2a24',
+  },
+  inputRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  inputCol: {
+    flex: 1,
+  },
+  inputLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#5f665f',
+    marginBottom: 6,
+  },
+  statsInput: {
+    borderWidth: 1,
+    borderColor: 'rgba(61, 63, 52, 0.1)',
+    borderRadius: 8,
+    padding: 8,
+    fontSize: 14,
+    backgroundColor: '#f4efe7',
+  },
+  tipBox: {
+    backgroundColor: '#e3efe5',
+    padding: 10,
+    borderRadius: 8,
+  },
+  tipText: {
+    fontSize: 12,
+    color: '#31553e',
+    lineHeight: 16,
+  },
+  projectionGrid: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    backgroundColor: '#f4efe7',
+    padding: 10,
+    borderRadius: 8,
+  },
+  projectionItem: {
+    alignItems: 'center',
+  },
+  projectionWeek: {
+    fontSize: 9,
+    fontWeight: '700',
+    color: '#5f665f',
+  },
+  projectionVal: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: '#1d2a24',
+    marginTop: 2,
+  },
+  roadmapBtn: {
+    backgroundColor: '#1d2a24',
+    paddingVertical: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  roadmapBtnText: {
+    color: '#fff',
+    fontSize: 13,
+    fontWeight: '700',
   },
   sectionHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
+  progressText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#196c6c',
+  },
   daySelector: {
-    gap: 6,
-    paddingVertical: 6,
+    gap: 8,
+    paddingVertical: 4,
   },
   dayBtn: {
     paddingVertical: 6,
@@ -460,40 +701,69 @@ const styles = StyleSheet.create({
   mealRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f4efe7',
-    gap: 8,
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(61, 63, 52, 0.1)',
+    backgroundColor: '#f9f9f9',
+  },
+  mealRowDone: {
+    backgroundColor: '#e3efe5',
+    borderColor: '#31553e',
+  },
+  mealCheckbox: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: 'rgba(61, 63, 52, 0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  mealCheckboxChecked: {
+    backgroundColor: '#31553e',
+    borderColor: '#31553e',
+  },
+  mealCheckIcon: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: 'bold',
+  },
+  mealInfo: {
+    flex: 1,
   },
   mealTime: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: '#c2644a',
-    width: 65,
-  },
-  mealDetails: {
-    flex: 1,
+    fontSize: 10,
+    color: '#5f665f',
+    backgroundColor: '#e5e7eb',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+    fontWeight: '600',
   },
   mealName: {
     fontSize: 13,
     fontWeight: '700',
     color: '#1d2a24',
   },
-  mealDesc: {
-    fontSize: 11,
+  mealNameDone: {
+    textDecorationLine: 'line-through',
     color: '#5f665f',
-    marginTop: 2,
   },
-  proteinBadge: {
-    backgroundColor: '#e3efe5',
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-    borderRadius: 12,
-  },
-  proteinText: {
+  mealProteinBadge: {
     fontSize: 10,
-    fontWeight: 'bold',
-    color: '#31553e',
+    fontWeight: '700',
+    color: '#b45309',
+    backgroundColor: '#fef3c7',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  mealDesc: {
+    fontSize: 12,
+    color: '#5f665f',
+    marginTop: 4,
   },
   addBtn: {
     backgroundColor: '#196c6c',
@@ -567,6 +837,41 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 20,
     gap: 12,
+  },
+  modalHeaderRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: '#f4efe7',
+    paddingBottom: 8,
+  },
+  modalHeading: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#1d2a24',
+  },
+  closeBtnText: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#5f665f',
+    paddingHorizontal: 8,
+  },
+  infoBlock: {
+    backgroundColor: '#f4efe7',
+    padding: 12,
+    borderRadius: 8,
+  },
+  infoTitle: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#196c6c',
+    marginBottom: 4,
+  },
+  infoText: {
+    fontSize: 12,
+    color: '#5f665f',
+    lineHeight: 16,
   },
   modalHeader: {
     fontSize: 18,
