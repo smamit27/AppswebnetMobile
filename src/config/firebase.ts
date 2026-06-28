@@ -1,8 +1,8 @@
 import { initializeApp, getApps } from 'firebase/app';
-// @ts-ignore
-import { initializeAuth, getReactNativePersistence } from 'firebase/auth';
+import { initializeAuth, getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 
 const firebaseConfig = {
   apiKey:            process.env.EXPO_PUBLIC_FIREBASE_API_KEY            || '',
@@ -26,19 +26,28 @@ export const app = isFirebaseConfigured
 
 export const db = app ? getFirestore(app) : null;
 
-// Initialize Firebase Auth with AsyncStorage persistence for React Native
-export const auth = app
-  ? initializeAuth(app, {
+// Initialize Firebase Auth with platform-appropriate persistence
+let tempAuth: any = null;
+if (app) {
+  if (Platform.OS === 'web') {
+    tempAuth = getAuth(app);
+  } else {
+    // Dynamically load native-only module to prevent web bundler issues
+    const { getReactNativePersistence } = require('firebase/auth/react-native');
+    tempAuth = initializeAuth(app, {
       persistence: getReactNativePersistence(AsyncStorage),
-    })
-  : null;
+    });
+  }
+}
+
+export const auth = tempAuth;
 
 // Waits for Firebase Auth to initialize before proceeding with Firestore operations
 export async function ensureFirebaseSession() {
   if (!auth) return null;
   if (auth.currentUser) return auth.currentUser;
   return new Promise((resolve) => {
-    const unsub = auth.onAuthStateChanged((user) => {
+    const unsub = auth.onAuthStateChanged((user: any) => {
       unsub();
       resolve(user);
     });
