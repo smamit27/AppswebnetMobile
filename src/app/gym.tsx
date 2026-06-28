@@ -62,7 +62,11 @@ export default function GymScreen() {
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
 
   const collectionPath = `activities/${activePerson.toLowerCase()}/gym`;
-  const { items, add, remove } = useCollection(collectionPath, [], user, 'date', 'desc');
+  const { items, add, remove } = useCollection(collectionPath, [], user);
+
+  const sortedWorkouts = useMemo(() => {
+    return [...items].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  }, [items]);
 
   const handleAddWorkout = async () => {
     if (!isAuthorized) {
@@ -172,10 +176,10 @@ export default function GymScreen() {
             )}
           </View>
 
-          {items.length === 0 ? (
+          {sortedWorkouts.length === 0 ? (
             <Text style={styles.emptyText}>No workout logs for this month.</Text>
           ) : (
-            items.slice(0, 8).map((log: any) => (
+            sortedWorkouts.slice(0, 8).map((log: any) => (
               <View key={log.id} style={styles.logRow}>
                 <View style={styles.logDetails}>
                   <Text style={styles.logType}>{log.type}</Text>

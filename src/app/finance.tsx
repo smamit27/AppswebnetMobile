@@ -6,7 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   TextInput,
-  FlatList,
   Modal,
   Platform,
   Alert,
@@ -45,6 +44,7 @@ const fmtAmt = (v: any) => Number(v).toLocaleString('en-IN', { minimumFractionDi
 
 export default function FinanceScreen() {
   const { user, isAuthorized } = useAuth();
+  const [activePerson, setActivePerson] = useState<'Amit' | 'Sweta' | 'Family'>('Family');
   const [selectedMonth, setSelectedMonth] = useState(FINANCIAL_YEAR_MONTHS[5]);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeViewTab, setActiveViewTab] = useState<'income' | 'expense' | 'compare'>('compare');
@@ -59,15 +59,16 @@ export default function FinanceScreen() {
   const [date, setDate] = useState(new Date().toLocaleDateString('en-GB'));
   const [modeOrWallet, setModeOrWallet] = useState('');
 
-  const collectionId = `financeMonthly_family`;
-  const recordId = `family_${selectedMonth}`;
+  const personKey = activePerson.toLowerCase();
+  const collectionId = `financeMonthly_${personKey}`;
+  const recordId = `${personKey}_${selectedMonth}`;
 
-  // Fetch Firestore collection
-  const { items, add, update, remove } = useCollection(
+  // Fetch Firestore collection (ordered by updated time or default)
+  const { items, update } = useCollection(
     collectionId,
     [],
     user,
-    'date',
+    'month',
     'desc'
   );
 
@@ -137,7 +138,7 @@ export default function FinanceScreen() {
 
     try {
       await update(recordId, {
-        person: 'family',
+        person: personKey,
         month: selectedMonth,
         income: nextIncome,
         expenses: nextExpenses
@@ -177,6 +178,21 @@ export default function FinanceScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
+      {/* Ledger Person Selector Header */}
+      <View style={styles.personSelector}>
+        {(['Family', 'Amit', 'Sweta'] as const).map(p => (
+          <TouchableOpacity
+            key={p}
+            style={[styles.personBtn, activePerson === p && styles.personBtnActive]}
+            onPress={() => setActivePerson(p)}
+          >
+            <Text style={[styles.personBtnText, activePerson === p && styles.personBtnTextActive]}>
+              {p === 'Family' ? '🏠 Family' : p === 'Amit' ? '👔 Amit' : '💼 Sweta'}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
       {/* Horizontal Month Tab Bar */}
       <View style={styles.tabBarContainer}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.monthTabs}>
@@ -196,7 +212,7 @@ export default function FinanceScreen() {
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Title */}
-        <Text style={styles.headerTitle}>Income & Expenses</Text>
+        <Text style={styles.headerTitle}>{activePerson}'s Ledger</Text>
         <Text style={styles.headerSubtitle}>{formatMonthFull(selectedMonth)}</Text>
 
         {/* Summary Cards */}
@@ -394,6 +410,32 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#f4efe7',
+  },
+  personSelector: {
+    flexDirection: 'row',
+    backgroundColor: '#fff',
+    padding: 8,
+    gap: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(61, 63, 52, 0.05)',
+  },
+  personBtn: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: 8,
+    borderRadius: 6,
+    backgroundColor: '#f4efe7',
+  },
+  personBtnActive: {
+    backgroundColor: '#196c6c',
+  },
+  personBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#1d2a24',
+  },
+  personBtnTextActive: {
+    color: '#fff',
   },
   tabBarContainer: {
     backgroundColor: '#fff',
