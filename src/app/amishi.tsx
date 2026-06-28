@@ -34,12 +34,21 @@ const SESSIONS_DATA = [
   { value: '2027-28', label: '1st Standard', offset: 2 },
   { value: '2028-29', label: '2nd Standard', offset: 3 },
   { value: '2029-30', label: '3rd Standard', offset: 4 },
+  { value: '2030-31', label: '4th Standard', offset: 5 },
+  { value: '2031-32', label: '5th Standard', offset: 6 },
+  { value: '2032-33', label: '6th Standard', offset: 7 },
+  { value: '2033-34', label: '7th Standard', offset: 8 },
+  { value: '2034-35', label: '8th Standard', offset: 9 },
+  { value: '2035-36', label: '9th Standard', offset: 10 },
+  { value: '2036-37', label: '10th Standard', offset: 11 },
+  { value: '2037-38', label: '11th Standard', offset: 12 },
+  { value: '2038-39', label: '12th Standard', offset: 13 },
 ];
 
 export default function AmishiScreen() {
   const { user, isAuthorized } = useAuth();
   const [activeSection, setActiveSection] = useState<'habits' | 'fees'>('habits');
-  const [feesSession, setFeesSession] = useState('2026-27');
+  const [feesSession, setFeesSession] = useState('2025-26');
 
   // Habits states
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -50,25 +59,61 @@ export default function AmishiScreen() {
   const [notes, setNotes] = useState(todayData.notes || '');
 
   // Fees state
-  const feesCollectionPath = feesSession === '2026-27' ? 'activities/amishi/fees' : `activities/amishi/fees_${feesSession.replace('-', '_')}`;
+  const feesCollectionPath = feesSession === '2025-26' ? 'activities/amishi/fees' : `activities/amishi/fees_${feesSession.replace('-', '_')}`;
   const fees = useCollection(feesCollectionPath, [], user, 'id', 'asc');
 
   const currentSessionConfig = SESSIONS_DATA.find(s => s.value === feesSession) || SESSIONS_DATA[0];
   const offset = currentSessionConfig.offset;
+  const is2025 = offset === 0;
+  
   const baseMonthly = 10750;
   const monthlyInc = 1000;
-  const bimonthlyFee = (baseMonthly + (offset * monthlyInc)) * 2;
-  const miscFee = offset === 0 ? 6000 : 6600;
 
-  const CYCLES = [
-    { id: 'cycle_6', feeHead: 'Education Fee (APR-MAY)', amount: bimonthlyFee },
-    { id: 'misc', feeHead: 'Annual Miscellaneous Charge', amount: miscFee },
-    { id: 'cycle_1', feeHead: 'Education Fee (JUN-JUL)', amount: bimonthlyFee },
-    { id: 'cycle_2', feeHead: 'Education Fee (AUG-SEP)', amount: bimonthlyFee },
-    { id: 'cycle_3', feeHead: 'Education Fee (OCT-NOV)', amount: bimonthlyFee },
-    { id: 'cycle_4', feeHead: 'Education Fee (DEC-JAN)', amount: bimonthlyFee },
-    { id: 'cycle_5', feeHead: 'Education Fee (FEB-MAR)', amount: bimonthlyFee },
-  ];
+  const FEE_STRUCTURE = useMemo(() => {
+    return {
+      monthly: baseMonthly + (offset * monthlyInc),
+      bimonthly: (baseMonthly + (offset * monthlyInc)) * 2,
+      misc: is2025 ? 6000 : 6600,
+      books: is2025 ? 0 : 6662,
+      admission: is2025 ? 140000 : 0,
+      registration: is2025 ? 2500 : 0,
+      stationaryCloth: is2025 ? 12000 : 0
+    };
+  }, [offset, is2025]);
+
+  const baseYear = parseInt(feesSession.split('-')[0], 10);
+  const nextYear = baseYear + 1;
+  const sessionStr = `(${feesSession})`;
+
+  const CYCLES = useMemo(() => {
+    const list = [
+      { id: 'cycle_6', monthGroup: `April-${baseYear}`, feeHead: 'Education Fee', forPeriod: `APR-MAY ${sessionStr}`, amount: FEE_STRUCTURE.bimonthly },
+      { id: 'misc',    monthGroup: `April-${baseYear}`, feeHead: `Annual Miscellaneous Charge`, forPeriod: sessionStr, amount: FEE_STRUCTURE.misc },
+      { id: 'cycle_1', monthGroup: `June-${baseYear}`, feeHead: 'Education Fee', forPeriod: `JUN-JUL ${sessionStr}`, amount: FEE_STRUCTURE.bimonthly },
+      { id: 'cycle_2', monthGroup: `August-${baseYear}`, feeHead: 'Education Fee', forPeriod: `AUG-SEP ${sessionStr}`, amount: FEE_STRUCTURE.bimonthly },
+      { id: 'cycle_3', monthGroup: `October-${baseYear}`, feeHead: 'Education Fee', forPeriod: `OCT-NOV ${sessionStr}`, amount: FEE_STRUCTURE.bimonthly },
+      { id: 'cycle_4', monthGroup: `December-${baseYear}`, feeHead: 'Education Fee', forPeriod: `DEC-JAN ${sessionStr}`, amount: FEE_STRUCTURE.bimonthly },
+      { id: 'cycle_5', monthGroup: `February-${nextYear}`, feeHead: 'Education Fee', forPeriod: `FEB-MAR ${sessionStr}`, amount: FEE_STRUCTURE.bimonthly },
+    ];
+
+    if (is2025) {
+      list.unshift({ id: 'registration', monthGroup: `October-${baseYear - 1}`, feeHead: 'Registration Fee', forPeriod: sessionStr, amount: FEE_STRUCTURE.registration });
+      list.unshift({ id: 'admission', monthGroup: `December-${baseYear - 1}`, feeHead: 'Admission Fee', forPeriod: sessionStr, amount: FEE_STRUCTURE.admission });
+      list.splice(4, 0, { id: 'stationary_cloth', monthGroup: `June-${baseYear}`, feeHead: `Stationery + Cloth`, forPeriod: sessionStr, amount: FEE_STRUCTURE.stationaryCloth });
+    } else {
+      list.splice(2, 0, { id: 'books', monthGroup: `April-${baseYear}`, feeHead: `Books & Stationery`, forPeriod: sessionStr, amount: FEE_STRUCTURE.books });
+    }
+    return list;
+  }, [baseYear, nextYear, sessionStr, is2025, FEE_STRUCTURE]);
+
+  // Totals calculations
+  const totalDue = useMemo(() => CYCLES.reduce((sum, c) => sum + c.amount, 0), [CYCLES]);
+  const totalPaid = useMemo(() => {
+    return CYCLES.reduce((sum, c) => {
+      const match = fees.items.find(f => f.id === c.id);
+      return match?.paid ? sum + c.amount : sum;
+    }, 0);
+  }, [CYCLES, fees.items]);
 
   const handleToggleHabit = async (habitId: string) => {
     if (!isAuthorized) {
@@ -129,6 +174,38 @@ export default function AmishiScreen() {
           refNo: isPaid ? 'Mobile UPI' : null
         });
       }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const handleBulkImport = async () => {
+    if (feesSession !== '2025-26') {
+      Alert.alert('Info', 'Switch to 2025-26 session first to import records.');
+      return;
+    }
+    const records = [
+      { id: 'registration', paid: true, payDate: '2024-10-20', refNo: 'Manual Entry' },
+      { id: 'admission', paid: true, payDate: '2024-12-17', refNo: 'DPSPU2526/00192' },
+      { id: 'cycle_6', paid: true, payDate: '2025-04-05', refNo: 'ecs_38 (144)' },
+      { id: 'misc', paid: true, payDate: '2025-04-05', refNo: 'NACH/530' },
+      { id: 'cycle_1', paid: true, payDate: '2025-06-05', refNo: 'ecs_39 (3707)' },
+      { id: 'stationary_cloth', paid: true, payDate: '2025-06-05', refNo: 'Manual Entry' },
+      { id: 'cycle_2', paid: true, payDate: '2025-08-05', refNo: 'ecs_40 (7227)' },
+      { id: 'cycle_3', paid: true, payDate: '2025-10-05', refNo: 'ecs_41 (11082)' },
+      { id: 'cycle_4', paid: true, payDate: '2025-12-05', refNo: 'ecs_42 (14519)' },
+      { id: 'cycle_5', paid: true, payDate: '2026-02-05', refNo: 'ecs_43 (17934)' },
+    ];
+    try {
+      for (const r of records) {
+        const item = fees.items.find(f => f.id === r.id);
+        if (item) {
+          await fees.update(item.id, r);
+        } else {
+          await fees.add(r);
+        }
+      }
+      Alert.alert('Imported', '2025-26 school fees records successfully synced from database.');
     } catch (err) {
       console.error(err);
     }
@@ -227,6 +304,46 @@ export default function AmishiScreen() {
                   </TouchableOpacity>
                 ))}
               </ScrollView>
+              
+              {isAuthorized && is2025 && (
+                <TouchableOpacity style={styles.importBtn} onPress={handleBulkImport}>
+                  <Text style={styles.importBtnText}>📥 Import / Sync Bulk 2025-26 Records</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+
+            {/* Totals Summary */}
+            <View style={styles.totalsContainer}>
+              <View style={styles.totalBox}>
+                <Text style={styles.totalLabel}>Total Due</Text>
+                <Text style={styles.totalNum}>₹{totalDue.toLocaleString('en-IN')}</Text>
+              </View>
+              <View style={styles.totalBox}>
+                <Text style={styles.totalLabel}>Total Paid</Text>
+                <Text style={[styles.totalNum, { color: '#31553e' }]}>₹{totalPaid.toLocaleString('en-IN')}</Text>
+              </View>
+              <View style={styles.totalBox}>
+                <Text style={styles.totalLabel}>Remaining</Text>
+                <Text style={[styles.totalNum, { color: '#c24a6b' }]}>₹{(totalDue - totalPaid).toLocaleString('en-IN')}</Text>
+              </View>
+            </View>
+
+            {/* Structure info summary */}
+            <View style={styles.structureCard}>
+              <View style={styles.structCol}>
+                <Text style={styles.structLabel}>Monthly</Text>
+                <Text style={styles.structVal}>₹{FEE_STRUCTURE.monthly.toLocaleString('en-IN')}</Text>
+              </View>
+              <View style={styles.structCol}>
+                <Text style={styles.structLabel}>Bi-Monthly</Text>
+                <Text style={styles.structVal}>₹{FEE_STRUCTURE.bimonthly.toLocaleString('en-IN')}</Text>
+              </View>
+              {!is2025 && (
+                <View style={styles.structCol}>
+                  <Text style={styles.structLabel}>Books</Text>
+                  <Text style={styles.structVal}>₹{FEE_STRUCTURE.books.toLocaleString('en-IN')}</Text>
+                </View>
+              )}
             </View>
 
             {/* Fees structure list */}
@@ -240,9 +357,9 @@ export default function AmishiScreen() {
                   <View key={c.id} style={styles.feeCycleRow}>
                     <View style={styles.feeDetails}>
                       <Text style={styles.feeTitle}>{c.feeHead}</Text>
-                      <Text style={styles.feeAmount}>₹{c.amount.toLocaleString('en-IN')}</Text>
+                      <Text style={styles.feeAmount}>₹{c.amount.toLocaleString('en-IN')} • <Text style={styles.feePeriod}>{c.forPeriod}</Text></Text>
                       {isPaid && paidItem?.payDate ? (
-                        <Text style={styles.feeMeta}>Paid on {paidItem.payDate} • Ref: {paidItem.refNo}</Text>
+                        <Text style={styles.feeMeta}>Paid on {paidItem.payDate} {paidItem.refNo ? `• Ref: ${paidItem.refNo}` : ''}</Text>
                       ) : null}
                     </View>
                     <TouchableOpacity
@@ -414,6 +531,69 @@ const styles = StyleSheet.create({
   sessionBtnTextActive: {
     color: '#fff',
   },
+  importBtn: {
+    backgroundColor: '#e3efe5',
+    borderColor: '#31553e',
+    borderWidth: 1,
+    borderRadius: 8,
+    padding: 12,
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  importBtnText: {
+    color: '#31553e',
+    fontWeight: '700',
+    fontSize: 12,
+  },
+  totalsContainer: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  totalBox: {
+    flex: 1,
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 12,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(61, 63, 52, 0.1)',
+  },
+  totalLabel: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#5f665f',
+    textTransform: 'uppercase',
+  },
+  totalNum: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#1d2a24',
+    marginTop: 4,
+  },
+  structureCard: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 12,
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    borderWidth: 1,
+    borderColor: 'rgba(61, 63, 52, 0.1)',
+  },
+  structCol: {
+    alignItems: 'center',
+  },
+  structLabel: {
+    fontSize: 9,
+    color: '#5f665f',
+    fontWeight: '600',
+    textTransform: 'uppercase',
+  },
+  structVal: {
+    fontSize: 13,
+    fontWeight: 'bold',
+    color: '#1d2a24',
+    marginTop: 2,
+  },
   feeCycleRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -432,9 +612,14 @@ const styles = StyleSheet.create({
     color: '#1d2a24',
   },
   feeAmount: {
-    fontSize: 14,
-    fontWeight: 'bold',
+    fontSize: 13,
+    fontWeight: '700',
     color: '#c2644a',
+  },
+  feePeriod: {
+    fontWeight: 'normal',
+    color: '#5f665f',
+    fontSize: 11,
   },
   feeMeta: {
     fontSize: 10,
